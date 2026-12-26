@@ -1,0 +1,2 @@
+/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/dist/libSkiaSharp.so
+/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/dist/CatCursor
