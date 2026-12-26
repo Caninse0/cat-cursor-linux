@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "33NLrzhgIrY=",
+  "dgSpecHash": "/ShGjVyHTNw=",
   "success": true,
-  "projectFilePath": "/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/CatCursor.csproj",
+  "projectFilePath": "/home/jcj/文档/GitHub/cat-cursor-linux/linux/CatCursor.csproj",
   "expectedPackageFiles": [
     "/home/jcj/.nuget/packages/microsoft.net.illink.tasks/10.0.16/microsoft.net.illink.tasks.10.0.16.nupkg.sha512",
     "/home/jcj/.nuget/packages/skiasharp/3.116.1/skiasharp.3.116.1.nupkg.sha512",

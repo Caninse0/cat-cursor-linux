@@ -46,6 +46,8 @@ sealed unsafe class Overlay
                     // If the desktop itself ever shows the pointer, that is the arrow for certain, and it also
                     // picks up a change of cursor theme without having to move the pointer on purpose.
                     if (rootChild == IntPtr.Zero) arrowPrint = X11.Fingerprint();
+                    // the tray icon needs a head of the current style; draw it here, where the GL context lives
+                    if (model.Current.Key != Tray.WantKey) { var st = model.Current; Tray.Update(st.Key, () => Still.Head(st, Tray.HeadPx)); }
                 }
 
                 bool left = (buttons & 1) != 0, middle = (buttons & 2) != 0, right = (buttons & 4) != 0;

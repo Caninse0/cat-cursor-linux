@@ -48,6 +48,13 @@ static class Still
         return Image(s, Act.sit, 0, -1.75f, px / side + 0.0001f, new SKRect(120 - side / 2, 92, 120 + side / 2, 92 + side), 0, false, p => { p.headPitch = 0.3f; p.headRoll = 0.1f; p.eyeOpen = 1; p.earBack = 0; return p; });
     }
 
+    /// The tray icon's picture, as a PNG: the head of the currently selected character.
+    public static void Icon(string path)
+    {
+        var m = new Model();
+        using (var b = Head(m.Current, 64)) using (var f = File.Create(path)) b.Encode(f, SKEncodedImageFormat.Png, 100);
+    }
+
     /// The same contact sheet as the Mac and Windows apps' --sheet, so the three can be compared side by side.
     public static void Sheet(string path)
     {

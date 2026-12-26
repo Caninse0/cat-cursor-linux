@@ -335,11 +335,11 @@
   "project": {
     "version": "1.3.0",
     "restore": {
-      "projectUniqueName": "/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/CatCursor.csproj",
+      "projectUniqueName": "/home/jcj/文档/GitHub/cat-cursor-linux/linux/CatCursor.csproj",
       "projectName": "CatCursor",
-      "projectPath": "/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/CatCursor.csproj",
+      "projectPath": "/home/jcj/文档/GitHub/cat-cursor-linux/linux/CatCursor.csproj",
       "packagesPath": "/home/jcj/.nuget/packages/",
-      "outputPath": "/home/jcj/WorkBuddy/2026-12-26-11-12-28/cat-cursor/linux/obj/",
+      "outputPath": "/home/jcj/文档/GitHub/cat-cursor-linux/linux/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/jcj/.nuget/NuGet/NuGet.Config"

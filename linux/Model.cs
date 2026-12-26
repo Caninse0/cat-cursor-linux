@@ -17,10 +17,10 @@ static class Store
     public static readonly JsonSerializerOptions Opts = new JsonSerializerOptions { WriteIndented = true, IncludeFields = true };
 
     /// Writes through a temporary file, so a crash never leaves half a settings file behind.
-    public static void Write(string name, object o)
+    public static void Write(string name, string text)
     {
         string p = Path.Combine(Folder, name), t = p + ".new";
-        File.WriteAllText(t, JsonSerializer.Serialize(o, Opts));
+        File.WriteAllText(t, text);
         if (File.Exists(p)) File.Replace(t, p, null); else File.Move(t, p);
     }
 }
@@ -34,13 +34,14 @@ sealed class Settings
 
 sealed class Model
 {
-    public Settings set = new Settings();
+    public volatile Settings set = new Settings();
     public readonly List<Style> custom = new List<Style>();
     volatile Style now = Style.Builtins[0];
     public Style Current => now;                    // the cat's thread reads this, so a style is replaced, never changed in place
     public event Action Changed;                    // the style, or the list of styles
     public event Action Toggled;
     Timer saving;
+    string savedSet, savedStyles;                   // what we last wrote, so Poll skips our own saves
 
     public Model()
     {
@@ -59,6 +60,7 @@ sealed class Model
             try { File.Copy(l, Path.Combine(Store.Folder, "styles-unreadable-" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".json")); } catch (IOException) { }
         }
         now = Find();
+        savedSet = Read("settings.json"); savedStyles = Read("styles.json");
     }
 
     Style Find() => custom.Concat(Style.Builtins).FirstOrDefault(x => x.id == set.selected) ?? Style.Builtins[0];
@@ -89,10 +91,46 @@ sealed class Model
     {
         lock (custom) try
             {
-                Store.Write("settings.json", set);
-                Store.Write("styles.json", custom.Select(s => s.ToJson()).ToArray());
+                string s = JsonSerializer.Serialize(set, Store.Opts), l = JsonSerializer.Serialize(custom.Select(x => x.ToJson()).ToArray(), Store.Opts);
+                Store.Write("settings.json", s);
+                Store.Write("styles.json", l);
+                savedSet = s; savedStyles = l;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }        // disk full or locked: try again at the next change
+    }
+
+    /// The Studio window runs as its own process and writes these files; check every second for its changes.
+    /// The texts we wrote ourselves are kept, so our own saves never come back as somebody else's changes.
+    public void Poll()
+    {
+        try
+        {
+            string s = Read("settings.json"), l = Read("styles.json");
+            if (s == savedSet && l == savedStyles) return;
+            bool was = set.enabled;
+            if (s != null)
+                try { var fresh = JsonSerializer.Deserialize<Settings>(s, Store.Opts); if (fresh == null) return; set = fresh; }
+                catch (JsonException) { return; }
+            set.size = Math.Max(36, Math.Min(150, set.size)); set.opacity = Math.Max(0.3, Math.Min(1, set.opacity)); set.soundVolume = Math.Max(0.05, Math.Min(1, set.soundVolume));
+            if (l != null)
+                try
+                {
+                    var list = new List<Style>();
+                    foreach (var node in JsonNode.Parse(l) as JsonArray ?? new JsonArray())
+                        if (node is JsonObject o) list.Add(Style.FromJson(o));
+                    lock (custom) { custom.Clear(); custom.AddRange(list); }
+                }
+                catch (JsonException) { return; }
+            now = Find();
+            savedSet = s; savedStyles = l;
+            if (was != set.enabled) Toggled?.Invoke(); else Changed?.Invoke();
+        }
+        catch (IOException) { }
+    }
+    static string Read(string name)
+    {
+        try { return File.ReadAllText(Path.Combine(Store.Folder, name)); }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is DirectoryNotFoundException) { return null; }
     }
 
     /// A .desktop file in the user's autostart folder, which every desktop environment honours.

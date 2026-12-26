@@ -10,10 +10,13 @@ static class Program
     static int Main(string[] args)
     {
         string After(string flag) { int i = Array.IndexOf(args, flag); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
-        bool testing = args.Any(a => a.EndsWith("test") || a == "--sheet" || a == "--icon");
+        bool testing = args.Any(a => a.EndsWith("test") || a == "--sheet" || a == "--icon" || a == "--studio-shot");
         try
         {
             if (After("--sheet") is string sheet) { Still.Sheet(sheet); return 0; }
+            if (After("--icon") is string icon) { Still.Icon(icon); return 0; }
+            if (After("--studio-shot") is string shot) { Studio.Shot(shot); return 0; }
+            if (args.Contains("--studio")) return Studio.Run();
             if (After("--logictest") is string log) return SelfTest.Logic(log) ? 0 : 1;
             if (After("--guard") is string guard) return Guard(int.Parse(guard));
             if (args.Contains("--gl")) { Console.WriteLine(GLContext.Describe()); return 0; }
@@ -41,15 +44,20 @@ static class Program
     {
         var model = new Model(); var overlay = new Overlay(model);
         model.Toggled += () => { if (model.set.enabled) overlay.Start(); else overlay.Stop(); };
+        Tray.Start(model);
         // The guard has to start before anything opens the display. A child inherits the X connection, and while it
         // holds it the server keeps the cat's windows alive after the app itself has gone.
         if (model.set.hidePointer) try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Exe, "--guard " + Environment.ProcessId) { UseShellExecute = false, CreateNoWindow = true }); } catch (Exception) { }
         if (model.set.enabled) overlay.Start();
-        using (var wait = new System.Threading.ManualResetEventSlim(false))
+        using (var poll = new System.Threading.Timer(_ => model.Poll()))
         {
-            Console.CancelKeyPress += (o, e) => { e.Cancel = true; wait.Set(); };
-            AppDomain.CurrentDomain.ProcessExit += (o, e) => { overlay.Stop(); model.Save(); X11.RestorePointer(); };
-            wait.Wait();
+            poll.Change(1000, 1000);
+            using (var wait = new System.Threading.ManualResetEventSlim(false))
+            {
+                Console.CancelKeyPress += (o, e) => { e.Cancel = true; wait.Set(); };
+                AppDomain.CurrentDomain.ProcessExit += (o, e) => { overlay.Stop(); model.Save(); X11.RestorePointer(); };
+                wait.Wait();
+            }
         }
         overlay.Stop(); model.Save(); X11.RestorePointer(); return 0;
     }

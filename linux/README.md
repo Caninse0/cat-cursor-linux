@@ -30,7 +30,15 @@ sudo apt install libx11-6 libxext6 libxfixes3 libxi6 libegl1 libgl1 libpulse0 wi
 
 ## 设置
 
-没有图形界面，配置在 `~/.config/cat-cursor/settings.json`，改完重启生效：
+托盘图标右键可以开关猫猫、打开设置窗口；设置窗口也可以用 `--studio` 单独打开：
+
+```sh
+./CatCursor --studio
+```
+
+设置窗口（Studio）里可以选角色、调大小/不透明度/音量、开关各选项，改动即时写回配置，正在运行的猫一秒内生效，无需重启。
+
+没有托盘或图形界面时，配置在 `~/.config/cat-cursor/settings.json`，改完重启生效：
 
 ```json
 {
@@ -84,6 +92,8 @@ dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFil
 export CATCURSOR_DIR=$(mktemp -d)
 ./CatCursor --logictest $CATCURSOR_DIR/logic.txt   # 52 项逻辑断言，不需要显示环境
 ./CatCursor --sheet /tmp/sheet.png                 # 16 种动作 × 12 个角色的对照图
+./CatCursor --icon /tmp/icon.png                   # 当前角色的托盘头像
+./CatCursor --studio-shot /tmp/studio.png          # 设置窗口的一帧，不需要显示环境
 ./CatCursor --gl                                   # 打印 OpenGL 上下文
 ```
 
@@ -97,8 +107,8 @@ export CATCURSOR_DIR=$(mktemp -d)
 | 特效层 | Core Graphics | GDI+ | SkiaSharp |
 | 输入 | CGEvent 计数 | RawInput | XInput2 原始事件 |
 | 隐藏光标 | WindowServer 私有属性 | SetSystemCursor | XFixes + 自绘圆点 |
-| 托盘图标 | NSStatusItem | NotifyIcon | 未做 |
-| 设置界面 | AppKit | WPF | 未做（改 JSON） |
+| 托盘图标 | NSStatusItem | NotifyIcon | XEmbed 协议 + 自绘菜单 |
+| 设置界面 | AppKit | WPF | SkiaSharp 自绘窗口（`--studio`） |
 | 超级英雄特效 | 有 | 无 | 无 |
 | 毛线球 | 有 | 有 | 未做 |
 | 彩色 emoji 角色 | 有 | 有 | 降级为单色 |
@@ -106,6 +116,8 @@ export CATCURSOR_DIR=$(mktemp -d)
 ## 已知限制
 
 - **只支持 X11。** Wayland 下没有全局隐藏光标的公共接口。
+- **托盘用的是 XEmbed 协议。** KDE、Xfce、MATE、Cinnamon、LXQt 原生显示；GNOME Shell 需要装托盘扩展
+  （如 AppIndicator 支持），原版 GNOME 不显示。托盘不在时图标自动隐藏，托盘重启后自动重新嵌入。
 - **箭头只在本窗口被隐藏。** 其他应用把光标设成文本、手型或缩放指针时，那是有含义的指针，
   猫会把它原样画出来，而不是换成圆点。
 - **GNOME Shell 的菜单、通知横幅和 OSD 盖在猫上面。** Shell 把这些界面画在它自己的合成层上，

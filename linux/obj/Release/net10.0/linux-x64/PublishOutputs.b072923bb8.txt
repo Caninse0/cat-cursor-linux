@@ -1,0 +1,2 @@
+/home/jcj/文档/GitHub/cat-cursor-linux/linux/dist/libSkiaSharp.so
+/home/jcj/文档/GitHub/cat-cursor-linux/linux/dist/CatCursor

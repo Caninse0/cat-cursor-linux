@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("brocketdesign")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.3.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.3.0+6c4a85cf945ceb73bed632f1c0c596e6c654696a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.3.0+7ab3a9d3b8525bc8239bc4965103141280529173")]
 [assembly: System.Reflection.AssemblyProductAttribute("Cat Cursor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Cat Cursor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.3.0.0")]

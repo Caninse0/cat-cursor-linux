@@ -24,6 +24,26 @@ static unsafe class X11
     }
     /// The 192-byte union every X event is delivered in. It is only ever filled through a pointer.
     [StructLayout(LayoutKind.Sequential)] public struct XEvent { public fixed byte pad[192]; }
+
+    /// Button presses and pointer motion, read only as far as the position and the button. Motion events
+    /// have `is_hint` where the button field sits, which is never read here.
+    [StructLayout(LayoutKind.Sequential)] public struct XPointerEvent
+    {
+        public int type; public ulong serial; public int send_event; public IntPtr display;
+        public IntPtr window, root, subwindow; public ulong time;
+        public int x, y, x_root, y_root; public uint state, button; public int same_screen;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct XConfigureEvent
+    {
+        public int type; public ulong serial; public int send_event; public IntPtr display;
+        public IntPtr event_win, window; public int x, y; public int width, height, border_width; public IntPtr above; public int override_redirect;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct XClientMessageEvent
+    {
+        public int type; public ulong serial; public int send_event; public IntPtr display;
+        public IntPtr window, message_type; public int format;
+        public fixed long data[5];
+    }
     /// XGenericEvent followed by the XInput2 raw event fields, laid out exactly as Xlib packs them on 64-bit.
     [StructLayout(LayoutKind.Sequential)] public struct RawEvent
     {
@@ -90,6 +110,10 @@ static unsafe class X11
     [DllImport(X)] public static extern int XSetErrorHandler(IntPtr handler);
     [DllImport(X)] public static extern int XGetErrorText(IntPtr d, int code, byte[] text, int len);
     [DllImport(X)] public static extern int XSetIOErrorHandler(IntPtr handler);
+    [DllImport(X)] public static extern int XStoreName(IntPtr d, IntPtr w, string name);
+    [DllImport(X)] public static extern int XSetWMProtocols(IntPtr d, IntPtr w, IntPtr[] protocols, int count);
+    [DllImport(X)] public static extern IntPtr XAllocClassHint();
+    [DllImport(X)] public static extern int XSetClassHint(IntPtr d, IntPtr w, IntPtr hint);
 
     [DllImport(Ext)] public static extern int XShapeCombineRectangles(IntPtr d, IntPtr dest, int kind, int xoff, int yoff, IntPtr rects, int n, int op, int order);
     [DllImport(Ext)] public static extern int XShapeCombineMask(IntPtr d, IntPtr dest, int kind, int xoff, int yoff, IntPtr src, int op);
@@ -114,6 +138,9 @@ static unsafe class X11
     public const int InputOutput = 1, CopyFromParent = 0, AllocNone = 0, ZPixmap = 2, TrueColor = 4, MSBFirst = 1, LSBFirst = 0;
     public const ulong CWBackPixel = 1 << 1, CWBorderPixel = 1 << 3, CWOverrideRedirect = 1 << 12, CWColormap = 1 << 13, CWEventMask = 1 << 10, CWSaveUnder = 1 << 9;
     public const long StructureNotifyMask = 1L << 17, ExposureMask = 1L << 15;
+    public const long ButtonPressMask = 1L << 2, ButtonReleaseMask = 1L << 3, PointerMotionMask = 1L << 6;
+    // core event numbers
+    public const int ButtonPress = 4, ButtonRelease = 5, MotionNotify = 6, Expose = 12, DestroyNotify = 17, ConfigureNotify = 22, ClientMessage = 33;
     // shape
     public const int ShapeInput = 2, ShapeSet = 0, Unsorted = 0;
     // atoms and property modes
